@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电机控制智能学习助手 - 电气工程专业版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr 380px;
+            grid-gap: 20px;
+            height: calc(100vh - 40px);
+        }
+        
+        .panel {
+            background-color: rgba(25, 35, 45, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(100, 150, 200, 0.2);
+            overflow-y: auto;
+        }
+        
+        h1 {
+            color: #00bcd4;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        h2 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(100, 150, 200, 0.3);
+            font-size: 1.3rem;
+        }
+        
+        h3 {
+            color: #81d4fa;
+            margin: 15px 0 10px;
+            font-size: 1.1rem;
+        }
+        
+        .knowledge-base {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 10px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            background-color: rgba(40, 50, 60, 0.8);
+            border: 1px solid rgba(100, 150, 200, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 1rem;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #00bcd4;
+        }
+        
+        .concept-list {
+            list-style-type: none;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        
+        .concept-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background-color: rgba(40, 50, 60, 0.5);
+            border-radius: 8px;
+            border-left: 4px solid #00bcd4;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .concept-item:hover {
+            background-color: rgba(60, 80, 100, 0.7);
+            transform: translateX(5px);
+        }
+        
+        .concept-item.selected {
+            background-color: rgba(0, 188, 212, 0.2);
+            border-left-color: #ff9800;
+        }
+        
+        .knowledge-details {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(30, 40, 50, 0.7);
+            border-radius: 8px;
+            border: 1px solid rgba(100, 150, 200, 0.2);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: rgba(30, 40, 50, 0.5);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            max-height: 400px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            max-width: 85%;
+            line-height: 1.5;
+        }
+        
+        .user-message {
+            background-color: rgba(0, 150, 200, 0.3);
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+        
+        .bot-message {
+            background-color: rgba(50, 60, 70, 0.7);
+            margin-right: auto;
+            border-bottom-left-radius: 2px;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            background-color: rgba(40, 50, 60, 0.8);
+            border: 1px solid rgba(100, 150, 200, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 1rem;
+        }
+        
+        .chat-input button {
+            padding: 12px 20px;
+            background-color: #00bcd4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .chat-input button:hover {
+            background-color: #0097a7;
+        }
+        
+        .simulation-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .control-panel {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        select, input {
+            padding: 10px 12px;
+            background-color: rgba(40, 50, 60, 0.8);
+            border: 1px solid rgba(100, 150, 200, 0.3);
+            border-radius: 6px;
+            color: #e0e0e0;
+        }
+        
+        .simulation-btn {
+            grid-column: span 2;
+            padding: 12px;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .simulation-btn:hover {
+            background-color: #f57c00;
+        }
+        
+        .chart-container {
+            height: 300px;
+            background-color: rgba(30, 40, 50, 0.7);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        .calculation-tool {
+            margin-top: 20px;
+        }
+        
+        .calc-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .calc-inputs input {
+            width: 100%;
+        }
+        
+        .calc-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #8bc34a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .calc-result {
+            padding: 15px;
+            background-color: rgba(30, 40, 50, 0.7);
+            border-radius: 8px;
+            border: 1px solid rgba(139, 195, 74, 0.3);
+        }
+        
+        .progress-section {
+            margin-top: 20px;
+        }
+        
+        .progress-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(100, 150, 200, 0.2);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: rgba(100, 150, 200, 0.2);
+            border-radius: 4px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #00bcd4;
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+        
+        .fault-diagnosis {
+            margin-top: 20px;
+        }
+        
+        .fault-input {
+            width: 100%;
+            padding: 12px;
+            background-color: rgba(40, 50, 60, 0.8);
+            border: 1px solid rgba(100, 150, 200, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            margin-bottom: 10px;
+        }
+        
+        .diagnosis-result {
+            padding: 15px;
+            background-color: rgba(50, 40, 40, 0.7);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 100, 100, 0.3);
+            margin-top: 10px;
+        }
+        
+        .tab-container {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(100, 150, 200, 0.3);
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background-color: rgba(40, 50, 60, 0.5);
+            border: none;
+            border-radius: 8px 8px 0 0;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background-color: rgba(0, 188, 212, 0.3);
+            color: #00bcd4;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .motor-icon {
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧：知识库面板 -->
+        <div class="panel">
+            <h1><i class="fas fa-cogs"></i> 电机控制知识库</h1>
+            
+            <div class="knowledge-base">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="knowledgeSearch" placeholder="搜索电机控制概念...">
+                </div>
+                
+                <h2>核心概念 <i class="fas fa-bolt"></i></h2>
+                <ul class="concept-list" id="conceptList">
+                    <!-- 概念列表将通过JavaScript动态生成 -->
+                </ul>
+                
+                <div id="knowledgeDetails" class="knowledge-details">
+                    <p>点击左侧概念查看详细信息</p>
+                </div>
+                
+                <div class="progress-section">
+                    <h2>学习进度 <i class="fas fa-chart-line"></i></h2>
+                    <div class="progress-item">
+                        <span>电机基础</span>
+                        <span>75%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%;"></div>
+                    </div>
+                    
+                    <div class="progress-item">
+                        <span>控制策略</span>
+                        <span>60%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%;"></div>
+                    </div>
+                    
+                    <div class="progress-item">
+                        <span>驱动技术</span>
+                        <span>40%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 中间：主面板 -->
+        <div class="panel">
+            <h1><i class="fas fa-microchip"></i> 电机控制模拟与计算</h1>
+            
+            <div class="tab-container">
+                <button class="tab active" onclick="switchTab('control')">控制策略模拟</button>
+                <button class="tab" onclick="switchTab('calculation')">参数计算</button>
+                <button class="tab" onclick="switchTab('diagnosis')">故障诊断</button>
+            </div>
+            
+            <!-- 控制策略模拟 -->
+            <div id="control-tab" class="tab-content active">
+                <div class="simulation-area">
+                    <h2>电机控制策略模拟器</h2>
+                    
+                    <div class="control-panel">
+                        <div class="control-group">
+                            <label for="motorType"><i class="fas fa-motorcycle motor-icon"></i> 电机类型</label>
+                            <select id="motorType">
+                                <option value="pmsm">永磁同步电机 (PMSM)</option>
+                                <option value="bldc">无刷直流电机 (BLDC)</option>
+                                <option value="induction">感应电机 (IM)</option>
+                                <option value="dc">直流电机 (DC)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="controlStrategy"><i class="fas fa-sliders-h motor-icon"></i> 控制策略</label>
+                            <select id="controlStrategy">
+                                <option value="foc">磁场定向控制 (FOC)</option>
+                                <option value="dtc">直接转矩控制 (DTC)</option>
+                                <option value="vfd">变频驱动 (VFD)</option>
+                                <option value="scalar">标量控制 (V/f)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="loadTorque"><i class="fas fa-weight motor-icon"></i> 负载转矩 (N·m)</label>
+                            <input type="range" id="loadTorque" min="0" max="100" value="50">
+                            <span id="torqueValue">50 N·m</span>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="referenceSpeed"><i class="fas fa-tachometer-alt motor-icon"></i> 参考转速 (RPM)</label>
+                            <input type="range" id="referenceSpeed" min="0" max="3000" value="1500">
+                            <span id="speedValue">1500 RPM</span>
+                        </div>
+                        
+                        <button class="simulation-btn" onclick="runSimulation()">
+                            <i class="fas fa-play-circle"></i> 运行模拟
+                        </button>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="simulationChart"></canvas>
+                    </div>
+                    
+                    <div id="simulationResult" style="margin-top: 15px; padding: 15px; background-color: rgba(30, 40, 50, 0.7); border-radius: 8px;">
+                        <h3>模拟结果分析</h3>
+                        <p>选择电机类型和控制策略后点击"运行模拟"查看结果</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 参数计算 -->
+            <div id="calculation-tab" class="tab-content">
+                <div class="calculation-tool">
+                    <h2>电机参数计算器</h2>
+                    
+                    <div class="calc-inputs">
+                        <div>
+                            <label for="voltage">电压 (V)</label>
+                            <input type="number" id="voltage" placeholder="例如: 220">
+                        </div>
+                        <div>
+                            <label for="current">电流 (A)</label>
+                            <input type="number" id="current" placeholder="例如: 10">
+                        </div>
+                        <div>
+                            <label for="power">功率 (kW)</label>
+                            <input type="number" id="power" placeholder="例如: 2.2">
+                        </div>
+                        <div>
+                            <label for="torque">转矩 (N·m)</label>
+                            <input type="number" id="torque" placeholder="例如: 14">
+                        </div>
+                        <div>
+                            <label for="speed">转速 (RPM)</label>
+                            <input type="number" id="speed" placeholder="例如: 1500">
+                        </div>
+                        <div>
+                            <label for="efficiency">效率 (%)</label>
+                            <input type="number" id="efficiency" placeholder="例如: 85">
+                        </div>
+                    </div>
+                    
+                    <button class="calc-btn" onclick="calculateMotorParams()">
+                        <i class="fas fa-calculator"></i> 计算参数
+                    </button>
+                    
+                    <div id="calcResult" class="calc-result">
+                        <h3>计算结果</h3>
+                        <p>输入已知参数后点击"计算参数"</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 故障诊断 -->
+            <div id="diagnosis-tab" class="tab-content">
+                <div class="fault-diagnosis">
+                    <h2>电机故障诊断助手</h2>
+                    
+                    <p>描述电机故障现象：</p>
+                    <input type="text" class="fault-input" id="faultInput" placeholder="例如: 电机过热、噪音大、启动困难...">
+                    <button class="simulation-btn" onclick="diagnoseFault()">
+                        <i class="fas fa-stethoscope"></i> 诊断故障
+                    </button>
+                    
+                    <div id="diagnosisResult" class="diagnosis-result">
+                        <h3>诊断结果</h3>
+                        <p>输入故障现象后点击"诊断故障"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右侧：智能问答面板 -->
+        <div class="panel">
+            <h1><i class="fas fa-robot"></i> 电机控制智能问答</h1>
+            
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        <strong>电机控制助手：</strong> 您好！我是电机控制智能助手。我可以回答关于电机类型、控制策略、驱动技术等方面的专业问题。请问有什么可以帮助您的？
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="userInput" placeholder="输入您的问题...">
+                    <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i> 发送</button>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h2>常见问题示例 <i class="fas fa-lightbulb"></i></h2>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+                        <button class="example-question" onclick="askExample('FOC和DTC有什么区别？')" style="padding: 8px 12px; background-color: rgba(0, 188, 212, 0.2); border: 1px solid rgba(0, 188, 212, 0.5); border-radius: 6px; color: #e0e0e0; cursor: pointer;">FOC vs DTC</button>
+                        <button class="example-question" onclick="askExample('如何选择PMSM的控制器？')" style="padding: 8px 12px; background-color: rgba(0, 188, 212, 0.2); border: 1px solid rgba(0, 188, 212, 0.5); border-radius: 6px; color: #e0e0e0; cursor: pointer;">PMSM控制器选择</button>
+                        <button class="example-question" onclick="askExample('什么是SVPWM技术？')" style="padding: 8px 12px; background-color: rgba(0, 188, 212, 0.2); border: 1px solid rgba(0, 188, 212, 0.5); border-radius: 6px; color: #e0e0e0; cursor: pointer;">SVPWM技术</button>
+                        <button class="example-question" onclick="askExample('电机振动大的可能原因？')" style="padding: 8px 12px; background-color: rgba(0, 188, 212, 0.2); border: 1px solid rgba(0, 188, 212, 0.5); border-radius: 6px; color: #e0e0e0; cursor: pointer;">电机振动分析</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 电机控制知识库数据
+        const knowledgeBase = {
+            "永磁同步电机 (PMSM)": {
+                description: "永磁同步电机是一种使用永磁体产生励磁磁场的同步电机。它具有高效率、高功率密度和良好的控制性能。",
+                details: "特点：\n• 高效率（通常>90%）\n• 高功率密度\n• 良好的动态响应\n• 需要位置传感器（编码器、旋转变压器）\n• 适用于高性能伺服系统和电动汽车驱动\n\n控制方法：\n• 磁场定向控制 (FOC)\n• 直接转矩控制 (DTC)\n• 无传感器控制"
+            },
+            "无刷直流电机 (BLDC)": {
+                description: "无刷直流电机是通过电子换相代替机械换相的直流电机，具有高可靠性、高效率的特点。",
+                details: "特点：\n• 无电刷和换向器，维护简单\n• 高效率和高功率密度\n• 梯形反电动势波形\n• 需要位置传感器（霍尔传感器）\n\n控制方法：\n• 六步换相控制\n• 正弦波控制\n• 适用于风机、泵、电动工具等"
+            },
+            "磁场定向控制 (FOC)": {
+                description: "FOC是一种将定子电流分解为励磁分量和转矩分量分别控制的先进控制策略，实现类似直流电机的控制特性。",
+                details: "原理：\n• 通过Park/Clarke变换将三相电流转换为d-q坐标系\n• d轴电流控制磁通，q轴电流控制转矩\n• 实现转矩和磁场的解耦控制\n\n优点：\n• 高效率运行\n• 宽速度范围平稳运行\n• 快速动态响应\n• 低噪音和振动"
+            },
+            "直接转矩控制 (DTC)": {
+                description: "DTC是一种通过直接控制电机的磁链和转矩来实现快速动态响应的控制策略。",
+                details: "原理：\n• 直接计算和控制磁链与转矩\n• 使用滞环比较器选择最优电压矢量\n• 无需电流调节器和坐标变换\n\n优点：\n• 快速转矩响应\n• 结构简单，无需PWM调制\n• 对电机参数变化鲁棒性强\n\n缺点：\n• 转矩和磁链脉动较大\n• 低速性能较差"
+            },
+            "空间矢量脉宽调制 (SVPWM)": {
+                description: "SVPWM是一种优化PWM技术，通过合成空间电压矢量来实现更高的直流母线电压利用率和更低的谐波失真。",
+                details: "原理：\n• 将三相电压表示为空间矢量\n• 通过基本电压矢量合成参考电压矢量\n• 优化开关顺序以减少开关损耗\n\n优点：\n• 直流母线电压利用率提高15%以上\n• 谐波含量低\n• 开关频率固定\n• 适用于FOC控制中的逆变器调制"
+            },
+            "编码器": {
+                description: "编码器是用于检测电机转子位置和速度的传感器，是高性能电机控制系统的关键部件。",
+                details: "类型：\n• 增量式编码器：输出脉冲信号，需要参考点\n• 绝对式编码器：输出绝对位置信息\n• 旋转变压器：模拟式位置传感器，抗干扰能力强\n\n应用：\n• 提供位置反馈用于FOC控制\n• 速度闭环控制\n• 位置伺服控制"
+            },
+            "电机驱动器": {
+                description: "电机驱动器是将控制信号转换为电机所需功率的功率电子装置，通常包含逆变器和控制电路。",
+                details: "组成：\n• 整流器：将交流电转换为直流电\n• 直流母线：滤波和储能\n• 逆变器：将直流电转换为可变频变压的交流电\n• 控制电路：DSP/微控制器实现控制算法\n\n拓扑：\n• 两电平逆变器\n• 三电平逆变器\n• 矩阵变换器"
+            },
+            "PID控制": {
+                description: "PID控制是电机控制中最常用的闭环控制算法，通过比例、积分、微分三个环节调节系统误差。",
+                details: "参数：\n• P（比例）：快速响应，但存在稳态误差\n• I（积分）：消除稳态误差，但可能引起超调\n• D（微分）：抑制超调，提高稳定性\n\n调参方法：\n• 试错法\n• Ziegler-Nichols法\n• 自整定算法"
+            }
+        };
+
+        // 初始化概念列表
+        const conceptList = document.getElementById('conceptList');
+        const knowledgeDetails = document.getElementById('knowledgeDetails');
+        
+        Object.keys(knowledgeBase).forEach(concept => {
+            const li = document.createElement('li');
+            li.className = 'concept-item';
+            li.textContent = concept;
+            li.onclick = () => showConceptDetails(concept);
+            conceptList.appendChild(li);
+        });
+        
+        function showConceptDetails(concept) {
+            // 移除之前选中的概念
+            document.querySelectorAll('.concept-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // 标记当前选中的概念
+            document.querySelectorAll('.concept-item').forEach(item => {
+                if (item.textContent === concept) {
+                    item.classList.add('selected');
+                }
+            });
+            
+            // 显示详细信息
+            const knowledge = knowledgeBase[concept];
+            knowledgeDetails.innerHTML = `
+                <h3>${concept}</h3>
+                <p><strong>简介：</strong>${knowledge.description}</p>
+                <p><strong>详细信息：</strong></p>
+                <p style="white-space: pre-line;">${knowledge.details}</p>
+            `;
+        }
+        
+        // 搜索功能
+        document.getElementById('knowledgeSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const concepts = document.querySelectorAll('.concept-item');
+            
+            concepts.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // 标签切换功能
+        function switchTab(tabName) {
+            // 隐藏所有标签内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 移除所有标签的活动状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 显示选中的标签内容
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // 设置选中的标签为活动状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                if (tab.textContent.includes(getTabDisplayName(tabName))) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+        
+        function getTabDisplayName(tabName) {
+            switch(tabName) {
+                case 'control': return '控制策略模拟';
+                case 'calculation': return '参数计算';
+                case 'diagnosis': return '故障诊断';
+                default: return '';
+            }
+        }
+        
+        // 初始化图表
+        let simulationChart = null;
+        const ctx = document.getElementById('simulationChart').getContext('2d');
+        
+        function initChart() {
+            if (simulationChart) {
+                simulationChart.destroy();
+            }
+            
+            simulationChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['0', '0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '1.0'],
+                    datasets: [
+                        {
+                            label: '实际转速 (RPM)',
+                            data: [0, 800, 1400, 1450, 1480, 1495, 1500, 1500, 1500, 1500, 1500],
+                            borderColor: '#00bcd4',
+                            backgroundColor: 'rgba(0, 188, 212, 0.1)',
+                            borderWidth: 2,
+                            fill: true
+                        },
+                        {
+                            label: '参考转速 (RPM)',
+                            data: [1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500],
+                            borderColor: '#ff9800',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false
+                        },
+                        {
+                            label: '电磁转矩 (N·m)',
+                            data: [70, 65, 55, 52, 51, 50.5, 50, 50, 50, 50, 50],
+                            borderColor: '#8bc34a',
+                            borderWidth: 2,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(100, 150, 200, 0.1)'
+                            },
+                            ticks: {
+                                color: '#e0e0e0'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(100, 150, 200, 0.1)'
+                            },
+                            ticks: {
+                                color: '#e0e0e0'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e0e0e0'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 运行模拟
+        function runSimulation() {
+            const motorType = document.getElementById('motorType').value;
+            const controlStrategy = document.getElementById('controlStrategy').value;
+            const loadTorque = document.getElementById('loadTorque').value;
+            const referenceSpeed = document.getElementById('referenceSpeed').value;
+            
+            // 更新显示值
+            document.getElementById('torqueValue').textContent = `${loadTorque} N·m`;
+            document.getElementById('speedValue').textContent = `${referenceSpeed} RPM`;
+            
+            // 根据选择生成不同的模拟结果
+            let motorName, controlName;
+            
+            switch(motorType) {
+                case 'pmsm': motorName = "永磁同步电机"; break;
+                case 'bldc': motorName = "无刷直流电机"; break;
+                case 'induction': motorName = "感应电机"; break;
+                case 'dc': motorName = "直流电机"; break;
+            }
+            
+            switch(controlStrategy) {
+                case 'foc': controlName = "磁场定向控制 (FOC)"; break;
+                case 'dtc': controlName = "直接转矩控制 (DTC)"; break;
+                case 'vfd': controlName = "变频驱动 (VFD)"; break;
+                case 'scalar': controlName = "标量控制 (V/f)"; break;
+            }
+            
+            // 生成模拟结果文本
+            let resultText = `<h3>${motorName} - ${controlName} 模拟结果</h3>`;
+            resultText += `<p><strong>负载转矩：</strong>${loadTorque} N·m</p>`;
+            resultText += `<p><strong>参考转速：</strong>${referenceSpeed} RPM</p>`;
+            resultText += `<p><strong>稳态误差：</strong>${Math.abs(1500 - parseInt(referenceSpeed)) < 50 ? "小于2%" : "约5%"}</p>`;
+            resultText += `<p><strong>响应时间：</strong>${controlStrategy === 'foc' ? "0.2s" : controlStrategy === 'dtc' ? "0.1s" : "0.5s"}</p>`;
+            resultText += `<p><strong>效率：</strong>${motorType === 'pmsm' ? "92%" : motorType === 'bldc' ? "88%" : motorType === 'induction' ? "85%" : "80%"}</p>`;
+            resultText += `<p><strong>点评：</strong>${getControlStrategyComment(controlStrategy, motorType)}</p>`;
+            
+            document.getElementById('simulationResult').innerHTML = resultText;
+            
+            // 更新图表数据
+            updateChartData(parseInt(referenceSpeed), parseInt(loadTorque), controlStrategy);
+        }
+        
+        function getControlStrategyComment(strategy, motor) {
+            if (strategy === 'foc') {
+                return "FOC控制提供了优异的动态性能和效率，特别适合高性能伺服应用。";
+            } else if (strategy === 'dtc') {
+                return "DTC控制具有快速的转矩响应，但低速时转矩脉动较大。";
+            } else if (strategy === 'vfd') {
+                return "VFD控制简单可靠，适用于风机、泵类负载，但动态性能一般。";
+            } else {
+                return "标量控制实现简单，成本低，但控制精度和动态响应较差。";
+            }
+        }
+        
+        function updateChartData(speed, torque, strategy) {
+            // 根据控制策略生成不同的响应曲线
+            let speedData, torqueData;
+            const timeLabels = ['0', '0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '1.0'];
+            
+            if (strategy === 'foc') {
+                // FOC响应快，超调小
+                speedData = [0, speed*0.6, speed*0.95, speed*0.98, speed*0.99, speed, speed, speed, speed, speed, speed];
+                torqueData = [torque*1.4, torque*1.3, torque*1.1, torque*1.05, torque*1.02, torque, torque, torque, torque, torque, torque];
+            } else if (strategy === 'dtc') {
+                // DTC响应最快，但脉动大
+                speedData = [0, speed*0.8, speed*1.05, speed*0.98, speed*1.01, speed, speed*0.99, speed*1.01, speed, speed, speed];
+                torqueData = [torque*1.5, torque*1.4, torque*1.2, torque*0.9, torque*1.1, torque, torque*0.95, torque*1.05, torque, torque, torque];
+            } else {
+                // 其他控制策略响应较慢
+                speedData = [0, speed*0.4, speed*0.7, speed*0.85, speed*0.92, speed*0.96, speed*0.98, speed*0.99, speed, speed, speed];
+                torqueData = [torque*1.2, torque*1.15, torque*1.05, torque*1.02, torque*1.01, torque, torque, torque, torque, torque, torque];
+            }
+            
+            // 更新图表数据
+            simulationChart.data.datasets[0].data = speedData;
+            simulationChart.data.datasets[1].data = Array(timeLabels.length).fill(speed);
+            simulationChart.data.datasets[2].data = torqueData;
+            simulationChart.update();
+        }
+        
+        // 参数计算
+        function calculateMotorParams() {
+            const voltage = parseFloat(document.getElementById('voltage').value) || 0;
+            const current = parseFloat(document.getElementById('current').value) || 0;
+            const power = parseFloat(document.getElementById('power').value) || 0;
+            const torque = parseFloat(document.getElementById('torque').value) || 0;
+            const speed = parseFloat(document.getElementById('speed').value) || 0;
+            const efficiency = parseFloat(document.getElementById('efficiency').value) || 85;
+            
+            let results = "<h3>计算结果</h3>";
+            
+            // 根据输入计算其他参数
+            if (voltage > 0 && current > 0) {
+                const apparentPower = voltage * current;
+                results += `<p><strong>视在功率：</strong>${apparentPower.toFixed(2)} VA</p>`;
+                
+                if (efficiency > 0) {
+                    const realPower = apparentPower * efficiency / 100;
+                    results += `<p><strong>实际功率：</strong>${realPower.toFixed(2)} W (${(realPower/1000).toFixed(2)} kW)</p>`;
+                }
+            }
+            
+            if (power > 0) {
+                results += `<p><strong>输入功率：</strong>${power} kW</p>`;
+                
+                if (efficiency > 0) {
+                    const outputPower = power * efficiency / 100;
+                    results += `<p><strong>输出功率：</strong>${outputPower.toFixed(2)} kW</p>`;
+                }
+            }
+            
+            if (torque > 0 && speed > 0) {
+                const calculatedPower = torque * speed / 9550; // P = T * n / 9550
+                results += `<p><strong>计算功率：</strong>${calculatedPower.toFixed(2)} kW</p>`;
+                
+                if (power > 0) {
+                    const calculatedEfficiency = (calculatedPower / power) * 100;
+                    results += `<p><strong>估算效率：</strong>${calculatedEfficiency.toFixed(1)}%</p>`;
+                }
+            }
+            
+            if (voltage > 0 && power > 0) {
+                const estimatedCurrent = (power * 1000) / (voltage * 0.8 * 0.85); // 假设功率因数0.8，效率0.85
+                results += `<p><strong>估算电流：</strong>${estimatedCurrent.toFixed(2)} A</p>`;
+            }
+            
+            if (results === "<h3>计算结果</h3>") {
+                results += "<p>请输入至少两个已知参数进行计算</p>";
+            }
+            
+            document.getElementById('calcResult').innerHTML = results;
+        }
+        
+        // 故障诊断
+        function diagnoseFault() {
+            const faultInput = document.getElementById('faultInput').value.toLowerCase();
+            let diagnosis = "<h3>诊断结果</h3>";
+            
+            if (faultInput.includes('过热') || faultInput.includes('温度高')) {
+                diagnosis += `<p><strong>可能原因：</strong></p>
+                <ul>
+                    <li>负载过重或连续过载运行</li>
+                    <li>冷却系统故障（风扇损坏、通风不畅）</li>
+                    <li>环境温度过高</li>
+                    <li>电机绝缘老化</li>
+                    <li>电源电压不平衡</li>
+                </ul>
+                <p><strong>建议措施：</strong></p>
+                <ul>
+                    <li>检查负载是否超过电机额定值</li>
+                    <li>清洁电机通风孔，检查冷却风扇</li>
+                    <li>改善通风条件，降低环境温度</li>
+                    <li>测量三相电压平衡度</li>
+                    <li>检查电机绝缘电阻</li>
+                </ul>`;
+            } else if (faultInput.includes('噪音') || faultInput.includes('振动')) {
+                diagnosis += `<p><strong>可能原因：</strong></p>
+                <ul>
+                    <li>机械不平衡（转子动平衡不良）</li>
+                    <li>轴承磨损或损坏</li>
+                    <li>安装基础不牢固</li>
+                    <li>对中不良（联轴器问题）</li>
+                    <li>电磁噪音（PWM频率不合适）</li>
+                </ul>
+                <p><strong>建议措施：</strong></p>
+                <ul>
+                    <li>检查轴承状态，必要时更换</li>
+                    <li>重新校正动平衡</li>
+                    <li>加固安装基础</li>
+                    <li>重新对中联轴器</li>
+                    <li>调整驱动器PWM频率</li>
+                </ul>`;
+            } else if (faultInput.includes('启动') || faultInput.includes('无法启动')) {
+                diagnosis += `<p><strong>可能原因：</strong></p>
+                <ul>
+                    <li>电源故障（缺相、电压过低）</li>
+                    <li>控制器故障或参数设置错误</li>
+                    <li>电机绕组短路或开路</li>
+                    <li>机械卡死（轴承损坏、负载卡住）</li>
+                    <li>保护装置动作（过流、过热保护）</li>
+                </ul>
+                <p><strong>建议措施：</strong></p>
+                <ul>
+                    <li>检查电源电压和相位</li>
+                    <li>检查控制器状态和参数设置</li>
+                    <li>测量电机绕组电阻和绝缘</li>
+                    <li>手动转动电机检查是否卡滞</li>
+                    <li>检查保护装置状态</li>
+                </ul>`;
+            } else {
+                diagnosis += `<p>根据您的描述"${faultInput}"，建议：</p>
+                <ul>
+                    <li>检查电源和控制器状态</li>
+                    <li>测量电机电流、电压和温度</li>
+                    <li>检查机械连接和负载状态</li>
+                    <li>查看驱动器故障代码</li>
+                    <li>联系专业技术人员进行详细诊断</li>
+                </ul>`;
+            }
+            
+            document.getElementById('diagnosisResult').innerHTML = diagnosis;
+        }
+        
+        // 聊天功能
+        const chatMessages = document.getElementById('chatMessages');
+        
+        function sendMessage() {
+            const userInput = document.getElementById('userInput');
+            const message = userInput.value.trim();
+            
+            if (message === '') return;
+            
+            // 添加用户消息
+            addMessage(message, 'user');
+            
+            // 清空输入框
+            userInput.value = '';
+            
+            // 模拟AI响应（延迟）
+            setTimeout(() => {
+                const response = generateResponse(message);
+                addMessage(response, 'bot');
+            }, 1000);
+        }
+        
+        function askExample(question) {
+            document.getElementById('userInput').value = question;
+            sendMessage();
+        }
+        
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.innerHTML = `<strong>${sender === 'user' ? '用户' : '电机控制助手'}:</strong> ${text}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function generateResponse(question) {
+            question = question.toLowerCase();
+            
+            // 问题匹配和回答
+            if (question.includes('foc') && question.includes('dtc') && (question.includes('区别') || question.includes('不同'))) {
+                return "FOC（磁场定向控制）和DTC（直接转矩控制）是两种主流的高性能电机控制策略：\n\n1. **FOC**：\n   • 通过坐标变换实现转矩和磁场的解耦控制\n   • 需要电流传感器和位置传感器\n   • 控制精度高，运行平稳\n   • 适合高性能伺服应用\n\n2. **DTC**：\n   • 直接控制磁链和转矩，无需坐标变换\n   • 转矩响应快（比FOC快2-3倍）\n   • 结构简单，对参数变化鲁棒性强\n   • 低速时转矩脉动较大\n\n选择建议：需要平稳精密控制选FOC，需要快速转矩响应选DTC。";
+            } else if (question.includes('pmsm') && question.includes('控制')) {
+                return "永磁同步电机（PMSM）的控制器选择要点：\n\n1. **控制策略**：\n   • 高性能应用：FOC控制\n   • 低成本应用：六步换相或正弦波控制\n\n2. **处理器选择**：\n   • DSP（如TI C2000系列）：适合复杂算法\n   • 高性能MCU（如STM32F4）：性价比高\n   • FPGA：超高性能要求\n\n3. **传感器选择**：\n   • 高精度：光电编码器（17位以上）\n   • 工业环境：旋转变压器\n   • 低成本：霍尔传感器\n\n4. **功率器件**：\n   • 低压小功率：MOSFET\n   • 高压大功率：IGBT或SiC MOSFET";
+            } else if (question.includes('svpwm')) {
+                return "SVPWM（空间矢量脉宽调制）技术：\n\n**原理**：\n将三相电压表示为空间矢量，通过8个基本电压矢量（6个有效矢量+2个零矢量）合成任意方向的参考电压矢量。\n\n**优点**：\n1. 直流母线电压利用率比SPWM提高15%以上\n2. 谐波含量低，电机运行平稳\n3. 开关频率固定，便于滤波器设计\n4. 易于数字化实现\n\n**实现步骤**：\n1. 确定参考电压矢量所在扇区\n2. 计算相邻两个基本矢量的作用时间\n3. 计算零矢量的作用时间\n4. 生成PWM开关信号\n\n**应用**：主要用于FOC控制中的逆变器调制。";
+            } else if (question.includes('振动') || question.includes('噪音')) {
+                return "电机振动和噪音的可能原因及解决方案：\n\n**机械原因**：\n1. 转子动平衡不良 → 重新做动平衡\n2. 轴承磨损或损坏 → 更换轴承\n3. 安装基础不牢固 → 加固基础\n4. 对中不良 → 重新对中联轴器\n\n**电磁原因**：\n1. 气隙不均匀 → 检查轴承和端盖\n2. 绕组故障（短路、开路） → 检查绕组电阻\n3. 电源电压不平衡 → 测量三相电压\n4. PWM频率不合适 → 调整驱动器频率\n\n**控制原因**：\n1. 电流环PI参数不合适 → 重新整定参数\n2. 速度环带宽过大 → 降低带宽\n3. 死区补偿不当 → 优化死区补偿\n\n建议使用振动分析仪确定振动频率成分，针对性解决。";
+            } else if (question.includes('pid') && question.includes('调参')) {
+                return "电机PID参数整定方法：\n\n**经典Ziegler-Nichols法**：\n1. 将I和D设为0，逐渐增大P直到系统开始持续振荡\n2. 记录此时的临界增益Kc和振荡周期Tc\n3. 根据公式设置PID参数：\n   • P = 0.6 × Kc\n   • I = 2 × Tc\n   • D = 0.125 × Tc\n\n**试凑法步骤**：\n1. 先调P：从小到大增加，达到快速响应但无超调\n2. 再调I：消除稳态误差，但避免积分饱和\n3. 最后调D：抑制超调，提高稳定性\n\n**电机控制特殊考虑**：\n1. 电流环：需要快速响应，P较大，I较小\n2. 速度环：需要平稳，P适中，I适中\n3. 位置环：需要精确，P较小，I较大\n\n建议使用自动整定功能或专业调试软件。";
+            } else {
+                // 通用回答
+                const genericResponses = [
+                    "这是一个关于电机控制的好问题。根据我的知识库，建议您检查电机参数设置、控制器配置和负载条件。",
+                    "您的问题涉及电机控制的专业知识。通常需要考虑电机类型、控制策略和实际应用场景。",
+                    "对于这类问题，建议查阅相关技术手册或联系设备制造商获取具体指导。",
+                    "我可以为您提供一般性建议，但具体问题需要根据实际系统参数进行分析。"
+                ];
+                return genericResponses[Math.floor(Math.random() * genericResponses.length)] + " 如果您能提供更多细节，我可以给出更具体的建议。";
+            }
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化图表
+            initChart();
+            
+            // 显示第一个概念的详细信息
+            showConceptDetails("永磁同步电机 (PMSM)");
+            
+            // 为输入框添加回车键支持
+            document.getElementById('userInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // 为搜索框添加回车键支持
+            document.getElementById('knowledgeSearch').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const searchTerm = this.value.toLowerCase();
+                    const concepts = document.querySelectorAll('.concept-item');
+                    
+                    concepts.forEach(item => {
+                        const text = item.textContent.toLowerCase();
+                        if (text.includes(searchTerm)) {
+                            showConceptDetails(item.textContent);
+                            return;
+                        }
+                    });
+                }
+            });
+            
+            // 初始化滑块显示
+            document.getElementById('loadTorque').addEventListener('input', function() {
+                document.getElementById('torqueValue').textContent = `${this.value} N·m`;
+            });
+            
+            document.getElementById('referenceSpeed').addEventListener('input', function() {
+                document.getElementById('speedValue').textContent = `${this.value} RPM`;
+            });
+        });
+    </script>
+</body>
+</html>
